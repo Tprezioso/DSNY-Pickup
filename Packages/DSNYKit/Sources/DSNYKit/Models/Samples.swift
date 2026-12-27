@@ -32,6 +32,13 @@ public extension ServiceCalendar {
     /// A calendar with a holiday `days` from today, for previews.
     static func sampleHoliday(inDays days: Int, status: String = "SUSPENDED", name: String? = "Thanksgiving Day") -> ServiceCalendar {
         let date = Calendar.current.date(byAdding: .day, value: days, to: .now) ?? .now
-        return ServiceCalendar(days: [ServiceDay(dayID: dayID(for: date, calendar: .current), statusValue: status, exceptionName: name)])
+        let id = dayID(for: date, calendar: .current)
+        return ServiceCalendar(
+            days: [ServiceDay(dayID: id, statusValue: status, exceptionName: name)],
+            parking: [
+                ParkingDay(dayID: dayID(for: .now, calendar: .current), statusValue: "IN EFFECT"),
+                ParkingDay(dayID: id, statusValue: "SUSPENDED", exceptionName: name)
+            ]
+        )
     }
 }

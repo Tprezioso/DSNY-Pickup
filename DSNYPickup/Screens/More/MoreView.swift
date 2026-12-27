@@ -16,6 +16,11 @@ struct MoreView: View {
 
                 Section {
                     NavigationLink {
+                        ParkingView()
+                    } label: {
+                        Label("Alternate Side Parking", systemImage: "car")
+                    }
+                    NavigationLink {
                         CollectionRulesView()
                     } label: {
                         Label("Collection Rules", systemImage: "list.bullet.clipboard")

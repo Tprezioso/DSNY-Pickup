@@ -40,6 +40,7 @@ public enum ProFeature: String, CaseIterable, Identifiable, Sendable {
     case multipleAddresses
     case extraWidgets
     case serviceAlerts
+    case parkingAlerts
     case customReminders
     case siriActions
 
@@ -50,6 +51,7 @@ public enum ProFeature: String, CaseIterable, Identifiable, Sendable {
         case .multipleAddresses: "Unlimited Addresses"
         case .extraWidgets: "Every Widget"
         case .serviceAlerts: "Service Change Alerts"
+        case .parkingAlerts: "Parking Alerts"
         case .customReminders: "Custom Reminders"
         case .siriActions: "Siri Actions"
         }
@@ -60,6 +62,7 @@ public enum ProFeature: String, CaseIterable, Identifiable, Sendable {
         case .multipleAddresses: "Home, work, your parents' place, and the All Addresses widget."
         case .extraWidgets: "Week at a Glance, Lock Screen countdown, and Control Center."
         case .serviceAlerts: "A heads-up before holidays, and alerts for snow delays and suspensions."
+        case .parkingAlerts: "Know when alternate side parking is suspended, before you move your car."
         case .customReminders: "Morning-of reminders, any time you like, and per-collection choices."
         case .siriActions: "Turn reminders on or off with your voice or in Shortcuts."
         }
@@ -70,6 +73,7 @@ public enum ProFeature: String, CaseIterable, Identifiable, Sendable {
         case .multipleAddresses: "house.and.flag.fill"
         case .extraWidgets: "square.grid.2x2.fill"
         case .serviceAlerts: "exclamationmark.triangle.fill"
+        case .parkingAlerts: "car.fill"
         case .customReminders: "bell.badge.fill"
         case .siriActions: "waveform"
         }

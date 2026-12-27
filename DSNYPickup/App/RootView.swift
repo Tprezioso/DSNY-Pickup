@@ -1,3 +1,5 @@
+import DSNYKit
+import StoreKit
 import SwiftUI
 
 struct RootView: View {
@@ -6,7 +8,14 @@ struct RootView: View {
     }
 
     @Environment(AppNavigator.self) private var navigator
+    @Environment(AddressStore.self) private var store
+    @Environment(\.requestReview) private var requestReview
+    @Environment(\.scenePhase) private var scenePhase
     @SceneStorage("selectedTab") private var savedSelection: Section = .home
+    @AppStorage("activeDayCount") private var activeDayCount = 0
+    /// Seconds since 1970; 0 when never.
+    @AppStorage("lastActiveDay") private var lastActiveDay = 0.0
+    @AppStorage("lastReviewPrompt") private var lastReviewPrompt = 0.0
 
     var body: some View {
         @Bindable var navigator = navigator
@@ -35,6 +44,33 @@ struct RootView: View {
             navigator.selectedTab = savedSelection
         }
         .onChange(of: navigator.selectedTab) { savedSelection = $1 }
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            await askForReviewIfDue()
+        }
+    }
+
+    /// Counts today as an active day, then asks for a rating if reminders have been useful for a while.
+    private func askForReviewIfDue() async {
+        #if DEBUG
+        if ScreenshotMode.isActive { return }
+        #endif
+        let today = Calendar.current.startOfDay(for: .now).timeIntervalSince1970
+        if lastActiveDay != today {
+            lastActiveDay = today
+            activeDayCount += 1
+        }
+
+        // Let the person see what they opened the app for. Cancelled if they leave first.
+        guard (try? await Task.sleep(for: .seconds(3))) != nil else { return }
+        guard navigator.selectedTab == .home, navigator.homePath.isEmpty, !navigator.showsPaywall, store.refreshError == nil,
+              ReviewPolicy.shouldAsk(
+                  oldestReminderAddress: store.allAddresses().filter(\.remindersEnabled).map(\.createdAt).min(),
+                  activeDays: activeDayCount,
+                  lastPrompt: lastReviewPrompt == 0 ? nil : Date(timeIntervalSince1970: lastReviewPrompt)
+              ) else { return }
+        lastReviewPrompt = Date.now.timeIntervalSince1970
+        requestReview()
     }
 }
 

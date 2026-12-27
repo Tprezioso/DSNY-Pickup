@@ -98,6 +98,21 @@ final class AddressStore {
         await syncReminders()
     }
 
+    /// Pull to refresh: the latest service changes, then every address.
+    func refreshEverything() async {
+        await refreshServiceCalendar(maxAge: 60)
+        await refreshAll()
+        // Refreshing an address reschedules reminders, but not when that download fails or there are no addresses.
+        await syncReminders()
+    }
+
+    /// Run when the app returns to the foreground, so a snow delay shows without a fresh launch.
+    func refreshAfterForegrounding() async {
+        let previous = serviceCalendar.fetchedAt
+        await refreshServiceCalendar(maxAge: 30 * 60)
+        if serviceCalendar.fetchedAt != previous { await syncReminders() }
+    }
+
     /// Refreshes every address, keeping the saved schedule when the network fails.
     func refreshAll(onlyStale: Bool = false) async {
         var lastError: DSNYError?
@@ -123,6 +138,12 @@ final class AddressStore {
         return enabled && ProStatus.isPro && serviceCalendarService != nil
     }
 
+    /// Pro alternate side parking alerts are on. Off by default, since many New Yorkers don't have a car.
+    static let parkingAlertsKey = "parkingAlertsEnabled"
+    var parkingAlertsActive: Bool {
+        SharedModelContainer.defaults.bool(forKey: Self.parkingAlertsKey) && ProStatus.isPro && serviceCalendarService != nil
+    }
+
     /// Asks for notification permission if needed, then reschedules every reminder and heads-up alert.
     func syncReminders() async {
         #if DEBUG
@@ -131,7 +152,8 @@ final class AddressStore {
         #endif
         let addresses = allAddresses()
         let alertsActive = serviceAlertsActive && !addresses.isEmpty
-        if alertsActive || addresses.contains(where: \.remindersEnabled) {
+        let parkingActive = parkingAlertsActive
+        if alertsActive || parkingActive || addresses.contains(where: \.remindersEnabled) {
             let settings = await UNUserNotificationCenter.current().notificationSettings()
             switch settings.authorizationStatus {
             case .notDetermined:
@@ -145,7 +167,8 @@ final class AddressStore {
         let headsUps = alertsActive
             ? ServiceAlertPlanner.headsUps(for: addresses.map { AddressSnapshot($0) }, service: serviceCalendar)
             : []
-        try? await reminders.sync(addresses.map(\.reminderPlan), service: serviceCalendar, extra: headsUps)
+        let parking = parkingActive ? ServiceAlertPlanner.parkingAlerts(service: serviceCalendar) : []
+        try? await reminders.sync(addresses.map(\.reminderPlan), service: serviceCalendar, extra: headsUps + parking)
     }
 
     /// Run by the background refresh task: checks DSNY for new changes, alerts about newly announced
@@ -156,9 +179,15 @@ final class AddressStore {
         await refreshAll(onlyStale: true)
         await syncReminders()
 
-        guard serviceAlertsActive, serviceCalendar != previous else { return }
-        let addresses = allAddresses().map { AddressSnapshot($0) }
-        for alert in ServiceAlertPlanner.breakingAlerts(old: previous, new: serviceCalendar, for: addresses) {
+        guard serviceCalendar != previous else { return }
+        var alerts: [ReminderRequest] = []
+        if serviceAlertsActive {
+            alerts += ServiceAlertPlanner.breakingAlerts(old: previous, new: serviceCalendar, for: allAddresses().map { AddressSnapshot($0) })
+        }
+        if parkingAlertsActive {
+            alerts += ServiceAlertPlanner.breakingParkingAlerts(old: previous, new: serviceCalendar)
+        }
+        for alert in alerts {
             try? await reminders.post(alert)
         }
     }

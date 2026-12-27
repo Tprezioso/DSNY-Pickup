@@ -48,6 +48,7 @@
 		55F463E5306DFDC400D30A25 /* DropOffsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55F463E4306DFDC400D30A25 /* DropOffsView.swift */; };
 		55F463E8306DFE2400D30A25 /* MoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55F463E7306DFE2400D30A25 /* MoreView.swift */; };
 		55F463EA306DFE2C00D30A25 /* CollectionRulesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55F463E9306DFE2C00D30A25 /* CollectionRulesView.swift */; };
+		55F463EC307DFE2C00D30A25 /* ParkingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55F463EB307DFE2C00D30A25 /* ParkingView.swift */; };
 		5B7BCAA1A342FCF0E90A9A51 /* DSNYPickupWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 555AE9C529D3B41700A66411 /* DSNYPickupWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		600BB469313555684D7D947C /* WeekWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AA92C27163F3D21DD391450 /* WeekWidget.swift */; };
 		E2E48865591BEDFC1DA25E61 /* CountdownWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0C22B55D2AEE9D601912AF0 /* CountdownWidget.swift */; };
@@ -121,6 +122,7 @@
 		55F463E4306DFDC400D30A25 /* DropOffsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DropOffsView.swift; sourceTree = "<group>"; };
 		55F463E7306DFE2400D30A25 /* MoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreView.swift; sourceTree = "<group>"; };
 		55F463E9306DFE2C00D30A25 /* CollectionRulesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionRulesView.swift; sourceTree = "<group>"; };
+		55F463EB307DFE2C00D30A25 /* ParkingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParkingView.swift; sourceTree = "<group>"; };
 		67948E3D0A70AFD089E4325B /* PurchaseManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchaseManager.swift; sourceTree = "<group>"; };
 		6D209E21CE3B51E7D4EA1B8F /* AppNavigator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppNavigator.swift; sourceTree = "<group>"; };
 		7A9181AA6CBBB28DB4DC206F /* ProPaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProPaywallView.swift; sourceTree = "<group>"; };
@@ -342,6 +344,7 @@
 			children = (
 				55F463E7306DFE2400D30A25 /* MoreView.swift */,
 				55F463E9306DFE2C00D30A25 /* CollectionRulesView.swift */,
+				55F463EB307DFE2C00D30A25 /* ParkingView.swift */,
 			);
 			path = More;
 			sourceTree = "<group>";
@@ -508,6 +511,7 @@
 				55F463C1306DFD0100D30A25 /* LegacyCoreDataImporter.swift in Sources */,
 				55F463CD306DFD2800D30A25 /* ErrorStateView.swift in Sources */,
 				55F463EA306DFE2C00D30A25 /* CollectionRulesView.swift in Sources */,
+				55F463EC307DFE2C00D30A25 /* ParkingView.swift in Sources */,
 				55F463E8306DFE2400D30A25 /* MoreView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -530,7 +534,7 @@
 		"CLANG_CXX_LANGUAGE_STANDARD" = "gnu++20";
 		"CODE_SIGN_ENTITLEMENTS" = "DSNYPickupWidgetExtension.entitlements";
 		"CODE_SIGN_STYLE" = Automatic;
-		"CURRENT_PROJECT_VERSION" = 7;
+		"CURRENT_PROJECT_VERSION" = 8;
 		"DEVELOPMENT_TEAM" = 6JBM5ZNF6C;
 		"GENERATE_INFOPLIST_FILE" = YES;
 		"INFOPLIST_FILE" = "DSNYPickupWidget/Info.plist";
@@ -542,7 +546,7 @@
 			"@executable_path/Frameworks",
 			"@executable_path/../../Frameworks",
 		);
-		"MARKETING_VERSION" = "2.1";
+		"MARKETING_VERSION" = "2.2";
 		"PRODUCT_BUNDLE_IDENTIFIER" = "com.Swifttom.DSNYPickup.DSNYPickupWidget";
 		"PRODUCT_NAME" = "$(TARGET_NAME)";
 		"SKIP_INSTALL" = YES;
@@ -560,7 +564,7 @@
 		"CLANG_CXX_LANGUAGE_STANDARD" = "gnu++20";
 		"CODE_SIGN_ENTITLEMENTS" = "DSNYPickupWidgetExtension.entitlements";
 		"CODE_SIGN_STYLE" = Automatic;
-		"CURRENT_PROJECT_VERSION" = 7;
+		"CURRENT_PROJECT_VERSION" = 8;
 		"DEVELOPMENT_TEAM" = 6JBM5ZNF6C;
 		"GENERATE_INFOPLIST_FILE" = YES;
 		"INFOPLIST_FILE" = "DSNYPickupWidget/Info.plist";
@@ -572,7 +576,7 @@
 			"@executable_path/Frameworks",
 			"@executable_path/../../Frameworks",
 		);
-		"MARKETING_VERSION" = "2.1";
+		"MARKETING_VERSION" = "2.2";
 		"PRODUCT_BUNDLE_IDENTIFIER" = "com.Swifttom.DSNYPickup.DSNYPickupWidget";
 		"PRODUCT_NAME" = "$(TARGET_NAME)";
 		"SKIP_INSTALL" = YES;
@@ -706,7 +710,7 @@
 		"ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME" = AccentColor;
 		"CODE_SIGN_ENTITLEMENTS" = "DSNYPickup/DSNYPickup.entitlements";
 		"CODE_SIGN_STYLE" = Automatic;
-		"CURRENT_PROJECT_VERSION" = 7;
+		"CURRENT_PROJECT_VERSION" = 8;
 		"DEVELOPMENT_ASSET_PATHS" = "\"DSNYPickup/Preview Content\"";
 		"DEVELOPMENT_TEAM" = 6JBM5ZNF6C;
 		"ENABLE_PREVIEWS" = YES;
@@ -716,7 +720,7 @@
 			"$(inherited)",
 			"@executable_path/Frameworks",
 		);
-		"MARKETING_VERSION" = "2.1";
+		"MARKETING_VERSION" = "2.2";
 		"PRODUCT_BUNDLE_IDENTIFIER" = "com.Swifttom.DSNYPickup";
 		"PRODUCT_NAME" = "$(TARGET_NAME)";
 		"SWIFT_VERSION" = "6.0";
@@ -732,7 +736,7 @@
 		"ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME" = AccentColor;
 		"CODE_SIGN_ENTITLEMENTS" = "DSNYPickup/DSNYPickup.entitlements";
 		"CODE_SIGN_STYLE" = Automatic;
-		"CURRENT_PROJECT_VERSION" = 7;
+		"CURRENT_PROJECT_VERSION" = 8;
 		"DEVELOPMENT_ASSET_PATHS" = "\"DSNYPickup/Preview Content\"";
 		"DEVELOPMENT_TEAM" = 6JBM5ZNF6C;
 		"ENABLE_PREVIEWS" = YES;
@@ -742,7 +746,7 @@
 			"$(inherited)",
 			"@executable_path/Frameworks",
 		);
-		"MARKETING_VERSION" = "2.1";
+		"MARKETING_VERSION" = "2.2";
 		"PRODUCT_BUNDLE_IDENTIFIER" = "com.Swifttom.DSNYPickup";
 		"PRODUCT_NAME" = "$(TARGET_NAME)";
 		"SWIFT_VERSION" = "6.0";

@@ -13,13 +13,29 @@ struct CollectionRulesView: View {
         List {
             Section {
                 RuleRow(systemImage: "trash", title: "Buildings with 1–9 units",
-                        detail: "Set trash out after 6 PM the night before, in a bin of 55 gallons or less with a secure lid.")
+                        detail: "Set trash out after 6 PM the night before in an official NYC Bin, required since June 1, 2026. Recycling and compost don't need an NYC Bin.")
                 RuleRow(systemImage: "building.2", title: "Buildings with 10+ units",
-                        detail: "Set trash out after 6 PM in a lidded bin, or after 8 PM if putting bags directly on the curb.")
+                        detail: "Set trash out after 6 PM in a lidded bin of 55 gallons or less, or after 8 PM if putting bags directly on the curb.")
                 RuleRow(systemImage: "clock", title: "Out by midnight",
                         detail: "To make sure it's collected, everything must be at the curb by midnight.")
             } header: {
                 Text("Setting Out")
+            }
+
+            Section {
+                RuleRow(systemImage: "dollarsign.circle", title: "Trash not in the right bin",
+                        detail: "$50 for the first offense, $100 for the second, and $200 after that.")
+                RuleRow(systemImage: "leaf", title: "Compost mixed with trash",
+                        detail: "Food scraps, food-soiled paper and yard waste must be kept separate. Fines start at $25 for buildings with 1–8 units and $100 for 9 or more.")
+                if let url = URL(string: "https://www.nyc.gov/site/dsny/collection/containerization/nyc-bin-faq.page") {
+                    Link(destination: url) {
+                        Label("NYC Bin Rules & Where to Buy", systemImage: "safari")
+                    }
+                }
+            } header: {
+                Text("Fines")
+            } footer: {
+                Text("As published by DSNY in December 2026. Check nyc.gov/dsny for the latest.")
             }
 
             Section {

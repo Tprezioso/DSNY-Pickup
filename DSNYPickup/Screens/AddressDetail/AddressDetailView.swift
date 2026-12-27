@@ -110,6 +110,7 @@ struct AddressDetailView: View {
     private func refresh() async {
         isRefreshing = true
         defer { isRefreshing = false }
+        await store.refreshServiceCalendar(maxAge: 60)
         do {
             try await store.refresh(address)
             refreshError = nil

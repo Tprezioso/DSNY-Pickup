@@ -8,7 +8,7 @@ struct ServiceCalendarTests {
     let schedule = CollectionSchedule.sample // Trash Tue/Thu/Sat, Recycling+Compost Sat, Bulk Tue/Thu
 
     func thanksgivingWeek() throws -> ServiceCalendar {
-        ServiceCalendar(days: try ServiceCalendarService.parse(Fixture.data("service-calendar-thanksgiving.json")))
+        try ServiceCalendarService.parse(Fixture.data("service-calendar-thanksgiving.json"))
     }
 
     @Test("Parses only collections, mapping every known status and keeping unknown ones")
@@ -61,6 +61,12 @@ struct ServiceCalendarTests {
         #expect(next.streams == [.trash, .bulk])
         #expect(next.notice?.isDelay == true)
         #expect(next.notice?.headline == "Collections Delayed")
+    }
+
+    @Test("A backlog after a holiday doesn't repeat \"Delayed\"")
+    func backlogName() {
+        let notice = ServiceNotice(day: ServiceDay(dayID: "20261228", statusValue: "DELAYED", exceptionName: "Christmas Day 2026 Delayed"))
+        #expect(notice.headline == "Christmas Day: Collections Delayed")
     }
 
     @Test("Partial suspensions remove only the affected streams")

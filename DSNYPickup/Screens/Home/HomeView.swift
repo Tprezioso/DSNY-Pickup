@@ -11,6 +11,9 @@ struct HomeView: View {
     private var addresses: [SavedAddress]
 
     @State private var isAddingAddress = false
+    @AppStorage(ParkingView.showsOnHomeKey) private var showsParking = true
+    /// The service change whose Pro offer was dismissed, as seconds since 1970.
+    @AppStorage("dismissedAlertOffer") private var dismissedAlertOffer = 0.0
 
     var body: some View {
         @Bindable var navigator = navigator
@@ -91,8 +94,25 @@ struct HomeView: View {
                             NextPickupCard(name: primary.displayName, schedule: primary.schedule, service: store.serviceCalendar)
                         }
                     }
+                    if let change = offerableChange(for: primary) {
+                        AlertOfferRow {
+                            navigator.showsPaywall = true
+                        } dismiss: {
+                            withAnimation { dismissedAlertOffer = change.date.timeIntervalSince1970 }
+                        }
+                    }
                 } footer: {
                     StreamLegend()
+                }
+            }
+
+            if showsParking, store.serviceCalendar.parkingDay(for: .now) != nil {
+                Section {
+                    NavigationLink {
+                        ParkingView()
+                    } label: {
+                        ParkingRow(service: store.serviceCalendar)
+                    }
                 }
             }
 
@@ -111,8 +131,42 @@ struct HomeView: View {
             }
         }
         .refreshable {
-            await store.refreshAll()
+            await store.refreshEverything()
         }
+    }
+
+    /// An upcoming holiday or delay worth mentioning Pro alerts for, unless this one was already dismissed.
+    private func offerableChange(for address: SavedAddress) -> UpcomingPickup? {
+        guard !purchases.isPro,
+              let change = PickupCalendar.nextChange(address.schedule, service: store.serviceCalendar),
+              change.date.timeIntervalSince1970 != dismissedAlertOffer else { return nil }
+        return change
+    }
+}
+
+/// "Want a heads-up next time?" under a service change, for people without Pro.
+private struct AlertOfferRow: View {
+    let showPro: () -> Void
+    let dismiss: () -> Void
+
+    var body: some View {
+        HStack {
+            Button(action: showPro) {
+                Label("Get alerts for changes like this", systemImage: "sparkles")
+                    .font(.subheadline)
+            }
+            Spacer()
+            Button(action: dismiss) {
+                Image(systemName: "xmark")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(width: 44, height: 32, alignment: .trailing)
+                    .contentShape(.rect)
+            }
+            .accessibilityLabel("Dismiss")
+        }
+        // Without this, tapping anywhere in the row triggers both buttons.
+        .buttonStyle(.borderless)
     }
 }
 
