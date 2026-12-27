@@ -79,7 +79,7 @@ struct WeekView: View {
     private func shortHint(for pickup: UpcomingPickup) -> String {
         PickupCalendar.daysUntil(pickup.date, from: entry.date) == 0
             ? String(localized: "Collection today. Bring bins in after pickup.")
-            : String(localized: "Set out after 6 PM the night before, in a lidded bin.")
+            : String(localized: "Set out after 6 PM the night before.")
     }
 
     private var days: [Date] {

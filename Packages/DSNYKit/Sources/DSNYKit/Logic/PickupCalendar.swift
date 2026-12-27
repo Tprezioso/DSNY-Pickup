@@ -142,6 +142,9 @@ public enum PickupCalendar {
         if calendar.isDate(pickup.date, inSameDayAs: now) {
             return String(localized: "Collection is today. Bring emptied bins back in after pickup.")
         }
+        if pickup.streams.contains(.trash) {
+            return String(localized: "Set out after 6 PM the night before, with trash in an official NYC Bin (buildings with 10+ units: any lidded bin, or bags after 8 PM).")
+        }
         return String(localized: "Set out after 6 PM the night before in a lidded bin (buildings with 10+ units can put bags out after 8 PM).")
     }
 }

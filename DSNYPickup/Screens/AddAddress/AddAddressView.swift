@@ -1,8 +1,9 @@
 import DSNYKit
 import MapKit
 import SwiftUI
+import UIKit
 
-/// Search for an address, preview its DSNY schedule, and save it.
+/// Search for an address, preview its DSNY schedule, save it, and offer reminders.
 struct AddAddressView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scheduleService) private var scheduleService
@@ -13,7 +14,7 @@ struct AddAddressView: View {
     @State private var location = LocationProvider()
     @State private var phase: Phase = .searching
     @State private var lookupTask: Task<Void, Never>?
-    @State private var didSave = false
+    @State private var savedAddress: SavedAddress?
 
     enum Phase {
         case searching
@@ -23,6 +24,17 @@ struct AddAddressView: View {
     }
 
     var body: some View {
+        Group {
+            if let savedAddress {
+                ReminderOfferView(address: savedAddress)
+            } else {
+                search
+            }
+        }
+        .sensoryFeedback(.success, trigger: savedAddress?.id)
+    }
+
+    private var search: some View {
         NavigationStack {
             content
                 .navigationTitle("Add Address")
@@ -40,7 +52,6 @@ struct AddAddressView: View {
                         Button("Cancel", systemImage: "xmark", role: .cancel) { dismiss() }
                     }
                 }
-                .sensoryFeedback(.success, trigger: didSave)
         }
     }
 
@@ -56,9 +67,7 @@ struct AddAddressView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .loaded(let schedule, let query):
             SchedulePreview(schedule: schedule, isDuplicate: store.contains(formattedAddress: schedule.formattedAddress)) {
-                store.add(schedule, queryAddress: query)
-                didSave.toggle()
-                dismiss()
+                savedAddress = store.add(schedule, queryAddress: query)
             }
         case .failed(let error, let query):
             ErrorStateView(error: error) { lookUp(query) }
@@ -166,6 +175,60 @@ private struct SchedulePreview: View {
             .controlSize(.large)
             .disabled(isDuplicate)
             .padding()
+        }
+    }
+}
+
+/// Shown right after saving, because reminders are off until someone turns them on.
+private struct ReminderOfferView: View {
+    let address: SavedAddress
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @Environment(AddressStore.self) private var store
+    @State private var isTurningOn = false
+    @State private var wasDenied = false
+
+    var body: some View {
+        ContentUnavailableView {
+            Label(wasDenied ? "Notifications Are Off" : "Get a Reminder?", systemImage: wasDenied ? "bell.slash" : "bell.badge")
+        } description: {
+            if wasDenied {
+                Text("Reminders are on for \(address.displayName), but you'll need to allow notifications in Settings to get them.")
+            } else {
+                Text("We'll tell you what goes out at 7 PM the night before each pickup at \(address.displayName), and when a holiday means you should keep your bins in.")
+            }
+        } actions: {
+            if wasDenied {
+                Button("Open Settings") {
+                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                    dismiss()
+                }
+                .buttonStyle(.glassProminent)
+                Button("Done") { dismiss() }
+            } else {
+                Button("Turn On Reminders") {
+                    Task { await turnOn() }
+                }
+                .buttonStyle(.glassProminent)
+                .controlSize(.large)
+                .disabled(isTurningOn)
+                Button("Not Now") { dismiss() }
+                    .disabled(isTurningOn)
+            }
+        }
+    }
+
+    private func turnOn() async {
+        isTurningOn = true
+        address.remindersEnabled = true
+        store.saveChanges()
+        await store.syncReminders()
+        isTurningOn = false
+        if store.notificationsDenied {
+            wasDenied = true
+        } else {
+            dismiss()
         }
     }
 }

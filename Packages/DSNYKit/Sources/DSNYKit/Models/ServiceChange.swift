@@ -68,12 +68,24 @@ public struct ServiceDay: Sendable, Equatable, Codable, Identifiable {
 
 /// Upcoming collection changes, cached so widgets, Siri and reminders can use them offline.
 public struct ServiceCalendar: Sendable, Equatable, Codable {
+    /// Collection status for each day.
     public var days: [ServiceDay]
+    /// Alternate side parking status for each day.
+    public var parking: [ParkingDay]
     public var fetchedAt: Date
 
-    public init(days: [ServiceDay], fetchedAt: Date = .now) {
+    public init(days: [ServiceDay], parking: [ParkingDay] = [], fetchedAt: Date = .now) {
         self.days = days
+        self.parking = parking
         self.fetchedAt = fetchedAt
+    }
+
+    /// Calendars cached before version 2.2 have no `parking`.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        days = try container.decode([ServiceDay].self, forKey: .days)
+        parking = try container.decodeIfPresent([ParkingDay].self, forKey: .parking) ?? []
+        fetchedAt = try container.decode(Date.self, forKey: .fetchedAt)
     }
 
     public static let empty = ServiceCalendar(days: [], fetchedAt: .distantPast)
@@ -103,11 +115,7 @@ public struct ServiceNotice: Sendable, Equatable {
 
     public init(day: ServiceDay) {
         status = day.status
-        // The API appends the year ("Thanksgiving Day 2026"), which reads oddly in a sentence.
-        name = day.exceptionName?
-            .replacing(/\s+\d{4}\s*$/, with: "")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .nilIfEmpty
+        name = day.exceptionName?.withoutTrailingYear
         details = day.details?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
     }
 
@@ -127,8 +135,16 @@ public struct ServiceNotice: Sendable, Equatable {
     public var isDelay: Bool { status == .delayed }
 }
 
-private extension String {
+extension String {
     var nilIfEmpty: String? { isEmpty ? nil : self }
+
+    /// The API appends the year to holiday names ("Thanksgiving Day 2026"), and "Delayed" to the backlog
+    /// after one ("Christmas Day 2026 Delayed"). Both read oddly in a sentence.
+    var withoutTrailingYear: String? {
+        replacing(/\s+\d{4}(\s+Delayed)?\s*$/.ignoresCase(), with: "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .nilIfEmpty
+    }
 }
 
 // MARK: - API response
@@ -154,7 +170,15 @@ struct ServiceCalendarResponse: Decodable {
 
     let days: [Day]
 
-    /// The collections entry for each day; other services (parking, schools) are dropped.
+    /// The alternate side parking entry for each day.
+    func parkingDays() -> [ParkingDay] {
+        days.compactMap { day in
+            guard let item = day.items.first(where: { $0.type.caseInsensitiveCompare("Alternate Side Parking") == .orderedSame }) else { return nil }
+            return ParkingDay(dayID: day.todayID, statusValue: item.status, details: item.details, exceptionName: item.exceptionName)
+        }
+    }
+
+    /// The collections entry for each day.
     func serviceDays() -> [ServiceDay] {
         days.compactMap { day in
             guard let item = day.items.first(where: { $0.type.caseInsensitiveCompare("Collections") == .orderedSame }) else { return nil }

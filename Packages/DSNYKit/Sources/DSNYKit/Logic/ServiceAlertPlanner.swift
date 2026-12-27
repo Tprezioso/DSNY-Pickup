@@ -43,6 +43,52 @@ public enum ServiceAlertPlanner {
             .map { request(for: $0, kind: "now", fireDate: now.addingTimeInterval(2), now: now, calendar: calendar) }
     }
 
+    // MARK: - Alternate side parking
+
+    /// Parking alerts go out at 6 PM the evening before.
+    static let parkingHour = 18
+
+    /// Evening-before alerts for alternate side parking suspensions in the next two weeks. Citywide, so no address is needed.
+    public static func parkingAlerts(service: ServiceCalendar, now: Date = .now, calendar: Calendar = .current) -> [ReminderRequest] {
+        service.parkingSuspensions(from: now, days: 15, calendar: calendar).compactMap { suspension in
+            guard let fireDate = parkingFireDate(for: suspension, calendar: calendar), fireDate > now else { return nil }
+            return parkingRequest(for: suspension, kind: "parking", fireDate: fireDate, calendar: calendar)
+        }
+    }
+
+    /// Suspensions for today or tomorrow published too late for the evening-before alert (e.g. snow). Fires right away.
+    /// Returns nothing when `old` has no parking data: a first download, or a cache from before version 2.2.
+    public static func breakingParkingAlerts(
+        old: ServiceCalendar,
+        new: ServiceCalendar,
+        now: Date = .now,
+        calendar: Calendar = .current
+    ) -> [ReminderRequest] {
+        guard !old.parking.isEmpty else { return [] }
+        let known = Set(old.parking.filter { $0.status == .suspended }.map(\.dayID))
+        return new.parkingSuspensions(from: now, days: 2, calendar: calendar).compactMap { suspension in
+            guard !known.contains(suspension.day.dayID),
+                  let scheduled = parkingFireDate(for: suspension, calendar: calendar), scheduled <= now else { return nil }
+            return parkingRequest(for: suspension, kind: "parking-now", fireDate: now.addingTimeInterval(2), calendar: calendar)
+        }
+    }
+
+    private static func parkingFireDate(for suspension: ParkingSuspension, calendar: Calendar) -> Date? {
+        calendar.date(byAdding: .day, value: -1, to: suspension.date)
+            .flatMap { calendar.date(bySettingHour: parkingHour, minute: 0, second: 0, of: $0) }
+    }
+
+    private static func parkingRequest(for suspension: ParkingSuspension, kind: String, fireDate: Date, calendar: Calendar) -> ReminderRequest {
+        let when = PickupCalendar.relativeDayName(for: suspension.date, now: fireDate, calendar: calendar)
+        return ReminderRequest(
+            identifier: "\(prefix)\(kind).\(suspension.day.dayID)",
+            fireDate: fireDate,
+            title: String(localized: "\(when): Alternate Side Parking Suspended"),
+            body: suspension.day.details?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+                ?? String(localized: "You don't need to move your car for street cleaning.")
+        )
+    }
+
     // MARK: - Helpers
 
     struct AffectedDay {

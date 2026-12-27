@@ -19,6 +19,8 @@ struct DSNYPickupApp: App {
     @State private var navigator: AppNavigator
     @State private var purchases = PurchaseManager()
     @Environment(\.scenePhase) private var scenePhase
+    /// Set once launch work is done, so becoming active at launch doesn't repeat it.
+    @State private var hasLaunched = false
 
     static let refreshTaskID = "com.Swifttom.DSNYPickup.refresh"
 
@@ -78,11 +80,15 @@ struct DSNYPickupApp: App {
                     // Reminders are dated over a rolling window, so top them up on every launch.
                     await store.syncReminders()
                     await store.indexForSpotlight()
+                    hasLaunched = true
                 }
         }
         .modelContainer(container)
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { Self.scheduleRefresh() }
+            if phase == .active, hasLaunched {
+                Task { await store.refreshAfterForegrounding() }
+            }
         }
         .backgroundTask(.appRefresh(Self.refreshTaskID)) { @MainActor in
             Self.scheduleRefresh()

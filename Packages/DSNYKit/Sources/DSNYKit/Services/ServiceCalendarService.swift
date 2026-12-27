@@ -29,7 +29,7 @@ public struct ServiceCalendarService: Sendable {
     public func refresh(from now: Date = .now, calendar: Calendar = .current) async throws -> ServiceCalendar {
         guard let url = Self.requestURL(from: now, days: Self.lookaheadDays, calendar: calendar) else { throw DSNYError.invalidResponse }
         let (data, _) = try await client.get(url, headers: ["Ocp-Apim-Subscription-Key": apiKey])
-        let result = ServiceCalendar(days: try Self.parse(data), fetchedAt: now)
+        let result = try Self.parse(data, fetchedAt: now)
         Self.write(result, to: cacheURL)
         return result
     }
@@ -41,9 +41,10 @@ public struct ServiceCalendarService: Sendable {
         return calendar
     }
 
-    static func parse(_ data: Data) throws -> [ServiceDay] {
+    static func parse(_ data: Data, fetchedAt: Date = .now) throws -> ServiceCalendar {
         do {
-            return try JSONDecoder().decode(ServiceCalendarResponse.self, from: data).serviceDays()
+            let response = try JSONDecoder().decode(ServiceCalendarResponse.self, from: data)
+            return ServiceCalendar(days: response.serviceDays(), parking: response.parkingDays(), fetchedAt: fetchedAt)
         } catch {
             throw DSNYError.invalidResponse
         }
